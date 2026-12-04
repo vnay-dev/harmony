@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
 
 import 'package:google_fonts/google_fonts.dart';
 
@@ -739,10 +738,9 @@ class _TutorDialogueContent extends StatelessWidget {
               ),
               const SizedBox(height: DesignTokens.spaceSm),
               Icon(
-                Symbols.music_note_2,
+                Icons.music_note,
                 key: const ValueKey<String>('assist-reference-listen-cue'),
                 size: 28,
-                fill: 1.0,
                 color: DesignTokens.muted.withValues(alpha: 0.72),
               ),
             ],
