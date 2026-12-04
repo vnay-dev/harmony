@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
 
 import 'package:harmony/models/pitch.dart';
 import 'package:harmony/pitch/frequency_to_note.dart';
@@ -1113,7 +1112,7 @@ void main() {
         find.byKey(const ValueKey<String>('assist-reference-listen-cue')),
         findsOneWidget,
       );
-      expect(find.byIcon(Symbols.music_note_2), findsOneWidget);
+      expect(find.byIcon(Icons.music_note), findsOneWidget);
       expect(find.text(TutorScripts.lowerSoundListenPrompt), findsNothing);
       expect(find.byType(TutorPresenceCircle), findsOneWidget);
       expect(find.byType(TutorActionButton), findsNothing);

@@ -13,9 +13,12 @@ dependencies:
     sdk: flutter
   audio_session: ^0.2.4
   just_audio: ^0.10.6
-  kittentts:
-    path: ../KittenTTS-flutter
-  material_symbols_icons: ^4.2874.0
+  # KittenTTS / Material Symbols are Assist-only. Keep them out of the
+  # Shruti-only Play Store binary while AppConfig.enableFindMyShruti is false.
+  # Re-add before shipping Find My Shruti:
+  #   kittentts:
+  #     path: ../KittenTTS-flutter
+  #   material_symbols_icons: ^4.2874.0
   pitch_detector_dart: ^0.0.7
   record: ^6.2.1
   speech_to_text: ^7.4.0
