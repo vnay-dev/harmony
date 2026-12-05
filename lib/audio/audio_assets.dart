@@ -6,9 +6,8 @@ class AudioAssets {
 
   /// Pitch-specific tanpura samples keyed by Sa.
   ///
-  /// Temporarily pointed at [assets/audio/pilot] for A/B testing against the
-  /// older Pa set in [assets/audio/pa]. Pilot filenames use `cis` for sharps.
-  /// Keep the `pa/` assets until the pilot set is confirmed.
+  /// Uses the pilot recordings under [assets/audio/pilot]. Filenames use
+  /// `cis` for sharps (e.g. `tanpura_Ccis.mp3`).
   static const Map<Pitch, String> tanpuraSamplesByPitch = {
     Pitch.c: 'assets/audio/pilot/tanpura_C.mp3',
     Pitch.cSharp: 'assets/audio/pilot/tanpura_Ccis.mp3',

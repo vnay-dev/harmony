@@ -15,9 +15,10 @@ class AppConfig {
   /// Material Symbols fonts. Re-add those dependencies (and restore the
   /// KittenTTS SDK opener) before shipping Assist Mode.
   ///
-  /// Platform mic / speech declarations stay in the Android and iOS manifests
-  /// while this flag is `false` so Assist Mode can be re-enabled without a
-  /// native permission rewrite. Runtime mic/speech access is still only
-  /// requested when Assist Mode starts capture — Home drone never opens the mic.
+  /// Android release strips `RECORD_AUDIO` for the Shruti-only Play binary.
+  /// Before flipping this to `true`, restore mic/speech manifest entries (see
+  /// `android/app/src/main/AndroidManifest.xml`) and re-add KittenTTS.
+  /// Runtime mic/speech access is still only requested when Assist Mode starts
+  /// capture — Home drone never opens the mic.
   static const bool enableFindMyShruti = false;
 }
