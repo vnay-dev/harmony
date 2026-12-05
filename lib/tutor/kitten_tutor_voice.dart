@@ -20,7 +20,8 @@ class KittenTutorAudio {
   final Duration? duration;
 }
 
-/// Produces tutor speech audio. Production uses [KittenSdkSynthesizer].
+/// Produces tutor speech audio. Production uses the KittenTTS SDK adapter when
+/// that plugin is linked.
 ///
 /// Tests inject a fake so unit tests never download or load a real model.
 abstract class KittenTutorSynthesizer {

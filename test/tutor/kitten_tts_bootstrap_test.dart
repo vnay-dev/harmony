@@ -2,8 +2,6 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kittentts/kittentts.dart';
-
 import 'package:harmony/tutor/kitten_tts_bootstrap.dart';
 import 'package:harmony/tutor/kitten_tutor_voice.dart';
 
@@ -18,52 +16,53 @@ void main() {
       expect(KittenTtsDefaults.model, 'micro');
       expect(KittenTtsDefaults.voice, 'luna');
       expect(KittenTtsDefaults.speed, 1.1);
-      expect(KittenTtsDefaults.sampleRateHz, 24000);
       // KittenTTS always encodes wavData() at this rate.
-      expect(KittenTtsDefaults.sampleRateHz, outputSampleRate);
+      expect(KittenTtsDefaults.sampleRateHz, 24000);
     });
   });
 
   group('KittenTtsBootstrap', () {
-    test('reports progress, caches the synthesizer, and reaches ready', () async {
-      final progressValues = <double>[];
-      late KittenTtsBootstrap bootstrap;
-      bootstrap = KittenTtsBootstrap(
-        open:
-            ({
-              required KittenTTSConfig config,
-              ProgressHandler? onProgress,
-              bool forceRedownload = false,
-            }) async {
-              expect(config.model, 'micro');
-              expect(config.defaultVoice, 'luna');
-              expect(config.speed, 1.1);
-              expect(config.analytics, isFalse);
-              expect(forceRedownload, isFalse);
-              // DownloadProgressStage / Asset are not exported by package:kittentts.
-              onProgress?.call(0.25);
-              expect(bootstrap.state, KittenTtsReadyState.loading);
-              onProgress?.call(1);
-              return _FakeSynthesizer();
-            },
-      );
-      bootstrap.addListener(() {
-        progressValues.add(bootstrap.progress);
-      });
+    test(
+      'reports progress, caches the synthesizer, and reaches ready',
+      () async {
+        final progressValues = <double>[];
+        late KittenTtsBootstrap bootstrap;
+        bootstrap = KittenTtsBootstrap(
+          open:
+              ({
+                required KittenTtsConfig config,
+                KittenTtsProgressHandler? onProgress,
+                bool forceRedownload = false,
+              }) async {
+                expect(config.model, 'micro');
+                expect(config.defaultVoice, 'luna');
+                expect(config.speed, 1.1);
+                expect(config.analytics, isFalse);
+                expect(forceRedownload, isFalse);
+                onProgress?.call(0.25);
+                expect(bootstrap.state, KittenTtsReadyState.loading);
+                onProgress?.call(1);
+                return _FakeSynthesizer();
+              },
+        );
+        bootstrap.addListener(() {
+          progressValues.add(bootstrap.progress);
+        });
 
-      final synthesizer = await bootstrap.ensureReady();
-      expect(bootstrap.state, KittenTtsReadyState.ready);
-      expect(bootstrap.isReady, isTrue);
-      expect(bootstrap.progress, 1);
-      expect(bootstrap.error, isNull);
-      expect(identical(bootstrap.synthesizer, synthesizer), isTrue);
-      expect(progressValues, contains(0.25));
+        final synthesizer = await bootstrap.ensureReady();
+        expect(bootstrap.state, KittenTtsReadyState.ready);
+        expect(bootstrap.isReady, isTrue);
+        expect(bootstrap.progress, 1);
+        expect(bootstrap.error, isNull);
+        expect(identical(bootstrap.synthesizer, synthesizer), isTrue);
+        expect(progressValues, contains(0.25));
 
-      final second = await bootstrap.ensureReady();
-      expect(identical(second, synthesizer), isTrue);
+        final second = await bootstrap.ensureReady();
+        expect(identical(second, synthesizer), isTrue);
 
-      bootstrap.dispose();
-    });
+        bootstrap.dispose();
+      },
+    );
 
     test('shares one in-flight ensureReady future', () async {
       var openCount = 0;
@@ -71,8 +70,8 @@ void main() {
       final bootstrap = KittenTtsBootstrap(
         open:
             ({
-              required KittenTTSConfig config,
-              ProgressHandler? onProgress,
+              required KittenTtsConfig config,
+              KittenTtsProgressHandler? onProgress,
               bool forceRedownload = false,
             }) async {
               openCount += 1;
@@ -95,8 +94,8 @@ void main() {
       final bootstrap = KittenTtsBootstrap(
         open:
             ({
-              required KittenTTSConfig config,
-              ProgressHandler? onProgress,
+              required KittenTtsConfig config,
+              KittenTtsProgressHandler? onProgress,
               bool forceRedownload = false,
             }) async {
               openCount += 1;
@@ -127,8 +126,8 @@ void main() {
       final bootstrap = KittenTtsBootstrap(
         open:
             ({
-              required KittenTTSConfig config,
-              ProgressHandler? onProgress,
+              required KittenTtsConfig config,
+              KittenTtsProgressHandler? onProgress,
               bool forceRedownload = false,
             }) async {
               forceFlags.add(forceRedownload);
@@ -147,8 +146,8 @@ void main() {
       final bootstrap = KittenTtsBootstrap(
         open:
             ({
-              required KittenTTSConfig config,
-              ProgressHandler? onProgress,
+              required KittenTtsConfig config,
+              KittenTtsProgressHandler? onProgress,
               bool forceRedownload = false,
             }) async {
               return fake;

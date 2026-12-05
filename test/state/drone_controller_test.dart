@@ -114,6 +114,26 @@ void main() {
     expect(audioService.pauseCount, 1);
   });
 
+  test('play tap during initialize starts after load finishes', () async {
+    final gate = Completer<void>();
+    audioService.blockLoad = gate.future;
+
+    final initFuture = controller.initialize();
+    await Future<void>.delayed(Duration.zero);
+    expect(controller.isBusy, isTrue);
+
+    await controller.togglePlayback();
+    expect(controller.isPlaying, isFalse);
+    expect(audioService.playCount, 0);
+
+    gate.complete();
+    await initFuture;
+
+    expect(controller.isBusy, isFalse);
+    expect(controller.isPlaying, isTrue);
+    expect(audioService.playCount, 1);
+  });
+
   test('pausePlayback stops Home-owned continuous audio', () async {
     await controller.initialize();
     await controller.togglePlayback();
