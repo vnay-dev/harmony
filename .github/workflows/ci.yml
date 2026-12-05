@@ -12,8 +12,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
+          # Pin to the SDK used for local Harmony development. Floating
+          # `stable` jumped to 3.50 where material.dart is deprecated and
+          # analyze fails on every UI import.
+          flutter-version: "3.38.10"
           channel: stable
           cache: true
+      - run: flutter --version
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed .
       - run: flutter analyze
