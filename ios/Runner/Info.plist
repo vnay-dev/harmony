@@ -45,9 +45,9 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Harmony needs the microphone to detect your singing pitch in Find My Shruti.</string>
-	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Harmony uses speech recognition in Find My Shruti so you can answer yes, no, comfortable, or not comfortable.</string>
+	<!-- Mic / speech usage strings belong with Find My Shruti. Restore before
+	     enabling AppConfig.enableFindMyShruti:
+	     NSMicrophoneUsageDescription — pitch detection in Find My Shruti
+	     NSSpeechRecognitionUsageDescription — yes/no comfort answers -->
 </dict>
 </plist>

@@ -33,5 +33,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/audio/pa/
+    # Active tanpura set for the Shruti-only launch.
     - assets/audio/pilot/
+    # Bundled for offline google_fonts (no release INTERNET permission).
+    - assets/google_fonts/
