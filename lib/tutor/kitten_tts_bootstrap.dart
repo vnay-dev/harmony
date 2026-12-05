@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:kittentts/kittentts.dart';
 
 import 'package:harmony/tutor/kitten_tutor_voice.dart';
 
@@ -10,6 +9,10 @@ import 'package:harmony/tutor/kitten_tutor_voice.dart';
 /// Source of truth from the Harmony voice-lab experiments:
 /// Kitten TTS, Micro model, Luna voice, 1.1× speed, analytics off,
 /// on-device WAV at [sampleRateHz] (24 kHz) after the initial model download.
+///
+/// The KittenTTS plugin is not linked in the Shruti-only Play Store build
+/// while Find My Shruti is disabled. Re-add the `kittentts` path dependency
+/// and restore [openSdk] before shipping Assist Mode.
 abstract final class KittenTtsDefaults {
   static const String model = 'micro';
   static const String voice = 'luna';
@@ -19,58 +22,53 @@ abstract final class KittenTtsDefaults {
   static const int sampleRateHz = 24000;
 
   /// Micro + Luna + 1.1× with analytics off. Used by every production path.
-  static KittenTTSConfig config({
-    String? storageDirectory,
-    KittenTTSModelFiles? modelFiles,
-  }) {
-    return KittenTTSConfig(
+  static KittenTtsConfig config({String? storageDirectory}) {
+    return KittenTtsConfig(
       model: model,
       defaultVoice: voice,
       speed: speed,
       analytics: false,
       storageDirectory: storageDirectory,
-      modelFiles: modelFiles,
     );
   }
 }
+
+/// Local stand-in for KittenTTS SDK config so Assist code compiles without the
+/// plugin linked into the app binary.
+@immutable
+class KittenTtsConfig {
+  const KittenTtsConfig({
+    required this.model,
+    required this.defaultVoice,
+    required this.speed,
+    this.analytics = false,
+    this.storageDirectory,
+  });
+
+  final String model;
+  final String defaultVoice;
+  final double speed;
+  final bool analytics;
+  final String? storageDirectory;
+}
+
+/// Progress callback used while opening a synthesizer.
+///
+/// The optional [info] argument is reserved for SDK download details when
+/// KittenTTS is linked again.
+typedef KittenTtsProgressHandler =
+    void Function(double progress, [Object? info]);
 
 /// Opens a [KittenTutorSynthesizer] for [KittenTtsBootstrap].
 ///
-/// Production uses [KittenTtsBootstrap.openSdk]. Tests inject a fake so no
-/// model is downloaded.
+/// Production will use [KittenTtsBootstrap.openSdk] once `kittentts` is linked.
+/// Tests inject a fake so no model is downloaded.
 typedef KittenTtsOpener =
     Future<KittenTutorSynthesizer> Function({
-      required KittenTTSConfig config,
-      ProgressHandler? onProgress,
+      required KittenTtsConfig config,
+      KittenTtsProgressHandler? onProgress,
       bool forceRedownload,
     });
-
-/// Wraps a live [KittenTTS] instance for [KittenTutorVoice].
-class KittenSdkSynthesizer implements KittenTutorSynthesizer {
-  KittenSdkSynthesizer(
-    this._tts, {
-    this.voice = KittenTtsDefaults.voice,
-    this.speed = KittenTtsDefaults.speed,
-  });
-
-  final KittenTTS _tts;
-  final String voice;
-  final double speed;
-
-  @override
-  Future<KittenTutorAudio> synthesize(String text) async {
-    final result = await _tts.generate(text, voice: voice, speed: speed);
-    // wavData() is 16-bit PCM WAV at KittenTTS outputSampleRate (24 kHz).
-    final ms = (result.duration * 1000).round();
-    return KittenTutorAudio(
-      wavBytes: result.wavData(),
-      duration: ms > 0 ? Duration(milliseconds: ms) : null,
-    );
-  }
-
-  @override
-  Future<void> dispose() => _tts.dispose();
-}
 
 /// Ready-state for first-run model download / cache load.
 enum KittenTtsReadyState {
@@ -89,36 +87,37 @@ enum KittenTtsReadyState {
 
 /// Downloads and initializes Kitten Micro, reporting progress and allowing retry.
 ///
-/// Caches model files through the KittenTTS SDK. Later [ensureReady] calls reuse
-/// the cache. Does not speak audio — hand [synthesizer] to [KittenTutorVoice].
+/// Caches model files through the KittenTTS SDK when that plugin is linked.
+/// Later [ensureReady] calls reuse the cache. Does not speak audio — hand
+/// [synthesizer] to [KittenTutorVoice].
 ///
 /// Assist Mode uses this by default before starting the tutor session (unless
 /// HTTP tutor voice is selected).
 class KittenTtsBootstrap extends ChangeNotifier {
-  KittenTtsBootstrap({KittenTTSConfig? config, KittenTtsOpener? open})
+  KittenTtsBootstrap({KittenTtsConfig? config, KittenTtsOpener? open})
     : _config = config ?? KittenTtsDefaults.config(),
       _open = open ?? openSdk;
 
-  final KittenTTSConfig _config;
+  final KittenTtsConfig _config;
   final KittenTtsOpener _open;
 
   KittenTtsReadyState _state = KittenTtsReadyState.idle;
   double _progress = 0;
-  DownloadProgressInfo? _progressInfo;
+  Object? _progressInfo;
   Object? _error;
   KittenTutorSynthesizer? _synthesizer;
   Future<KittenTutorSynthesizer>? _inFlight;
   bool _disposed = false;
 
-  KittenTTSConfig get config => _config;
+  KittenTtsConfig get config => _config;
 
   KittenTtsReadyState get state => _state;
 
   /// Setup progress from `0` to `1` while [state] is [KittenTtsReadyState.loading].
   double get progress => _progress;
 
-  /// Latest KittenTTS progress details, when the opener reported them.
-  DownloadProgressInfo? get progressInfo => _progressInfo;
+  /// Latest download/setup details, when the opener reported them.
+  Object? get progressInfo => _progressInfo;
 
   /// Failure from the last attempt, when [state] is [KittenTtsReadyState.failed].
   Object? get error => _error;
@@ -129,22 +128,19 @@ class KittenTtsBootstrap extends ChangeNotifier {
   bool get isReady =>
       _state == KittenTtsReadyState.ready && _synthesizer != null;
 
-  /// Production opener: [KittenTTS.create] with analytics already disabled in
-  /// [config].
+  /// Production opener placeholder while `kittentts` is not a pub dependency.
+  ///
+  /// Re-implement against `KittenTTS.create` when Assist Mode ships again.
   static Future<KittenTutorSynthesizer> openSdk({
-    required KittenTTSConfig config,
-    ProgressHandler? onProgress,
+    required KittenTtsConfig config,
+    KittenTtsProgressHandler? onProgress,
     bool forceRedownload = false,
-  }) async {
-    final tts = await KittenTTS.create(
-      config: config,
-      onProgress: onProgress,
-      forceRedownload: forceRedownload,
-    );
-    return KittenSdkSynthesizer(
-      tts,
-      voice: config.defaultVoice,
-      speed: config.speed,
+  }) {
+    return Future<KittenTutorSynthesizer>.error(
+      StateError(
+        'KittenTTS is not linked in this build. Add the kittentts dependency '
+        'and restore the SDK opener before enabling Find My Shruti.',
+      ),
     );
   }
 

@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kittentts/kittentts.dart';
-
 import 'package:harmony/pitch/pitch_stability_tracker.dart';
 import 'package:harmony/pitch/stable_pitch_candidate_finder.dart';
 import 'package:harmony/theme/app_theme.dart';
@@ -67,8 +65,8 @@ void main() {
     final bootstrap = KittenTtsBootstrap(
       open:
           ({
-            required KittenTTSConfig config,
-            ProgressHandler? onProgress,
+            required KittenTtsConfig config,
+            KittenTtsProgressHandler? onProgress,
             bool forceRedownload = false,
           }) async {
             openCount += 1;
@@ -122,8 +120,8 @@ void main() {
     final bootstrap = KittenTtsBootstrap(
       open:
           ({
-            required KittenTTSConfig config,
-            ProgressHandler? onProgress,
+            required KittenTtsConfig config,
+            KittenTtsProgressHandler? onProgress,
             bool forceRedownload = false,
           }) async {
             await release.future;
@@ -164,8 +162,8 @@ void main() {
     final bootstrap = KittenTtsBootstrap(
       open:
           ({
-            required KittenTTSConfig config,
-            ProgressHandler? onProgress,
+            required KittenTtsConfig config,
+            KittenTtsProgressHandler? onProgress,
             bool forceRedownload = false,
           }) async {
             openCount += 1;
@@ -205,8 +203,8 @@ void main() {
     final bootstrap = KittenTtsBootstrap(
       open:
           ({
-            required KittenTTSConfig config,
-            ProgressHandler? onProgress,
+            required KittenTtsConfig config,
+            KittenTtsProgressHandler? onProgress,
             bool forceRedownload = false,
           }) async {
             openCount += 1;
@@ -243,8 +241,8 @@ void main() {
     final bootstrap = KittenTtsBootstrap(
       open:
           ({
-            required KittenTTSConfig config,
-            ProgressHandler? onProgress,
+            required KittenTtsConfig config,
+            KittenTtsProgressHandler? onProgress,
             bool forceRedownload = false,
           }) async {
             openCount += 1;
@@ -275,8 +273,8 @@ void main() {
     final bootstrap = KittenTtsBootstrap(
       open:
           ({
-            required KittenTTSConfig config,
-            ProgressHandler? onProgress,
+            required KittenTtsConfig config,
+            KittenTtsProgressHandler? onProgress,
             bool forceRedownload = false,
           }) async {
             openCount += 1;
@@ -304,8 +302,8 @@ void main() {
     final bootstrap = KittenTtsBootstrap(
       open:
           ({
-            required KittenTTSConfig config,
-            ProgressHandler? onProgress,
+            required KittenTtsConfig config,
+            KittenTtsProgressHandler? onProgress,
             bool forceRedownload = false,
           }) async {
             openCount += 1;

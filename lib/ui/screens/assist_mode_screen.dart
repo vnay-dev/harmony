@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
 
 import 'package:google_fonts/google_fonts.dart';
 
@@ -305,7 +304,7 @@ class _AssistModeScreenState extends State<AssistModeScreen> {
     return _bootstrapKittenAndStart();
   }
 
-  void _goHome() {
+  Future<void> _goHome() async {
     // Detach before teardown so stop()/pop cannot rebuild a dying route.
     _tutor?.removeListener(_onChanged);
     _controller.removeListener(_onChanged);
@@ -317,10 +316,14 @@ class _AssistModeScreenState extends State<AssistModeScreen> {
         : null;
     if (completedPitch != null) {
       // Leave result playback before Default Mode starts the same Shruti.
-      unawaited(_controller.pauseConfirmedShrutiPlayback());
+      await _controller.pauseConfirmedShrutiPlayback();
     } else if (tutor != null && tutor.step != TutorStep.stopped) {
-      // Start cancellation without awaiting listen/wait teardown.
-      unawaited(tutor.stop());
+      // Await a bounded stop so mic/session teardown wins the race with dispose.
+      try {
+        await tutor.stop().timeout(const Duration(seconds: 2));
+      } on TimeoutException {
+        _controller.cancelActiveWork();
+      }
     }
     if (!mounted) {
       return;
@@ -360,7 +363,7 @@ class _AssistModeScreenState extends State<AssistModeScreen> {
         if (didPop) {
           return;
         }
-        _goHome();
+        unawaited(_goHome());
       },
       child: Scaffold(
         appBar: AppBar(
@@ -377,7 +380,9 @@ class _AssistModeScreenState extends State<AssistModeScreen> {
               IconButton(
                 key: const ValueKey<String>('tutor-home'),
                 tooltip: 'Home',
-                onPressed: _goHome,
+                onPressed: () {
+                  unawaited(_goHome());
+                },
                 icon: Icon(
                   Icons.home_rounded,
                   color: colorScheme.onSurface.withValues(alpha: 0.55),
@@ -739,10 +744,9 @@ class _TutorDialogueContent extends StatelessWidget {
               ),
               const SizedBox(height: DesignTokens.spaceSm),
               Icon(
-                Symbols.music_note_2,
+                Icons.music_note,
                 key: const ValueKey<String>('assist-reference-listen-cue'),
                 size: 28,
-                fill: 1.0,
                 color: DesignTokens.muted.withValues(alpha: 0.72),
               ),
             ],

@@ -18,6 +18,9 @@ class DroneController extends ChangeNotifier {
   bool _isBusy = false;
   String? _errorMessage;
 
+  /// When the user taps Play during [initialize], start after load finishes.
+  bool _playAfterInitialize = false;
+
   /// Bumped when Home-owned playback must yield (e.g. leaving Home).
   ///
   /// In-flight [togglePlayback] / [playPitch] calls check this so they cannot
@@ -33,6 +36,7 @@ class DroneController extends ChangeNotifier {
   Future<void> initialize() async {
     _isBusy = true;
     _errorMessage = null;
+    _playAfterInitialize = false;
     notifyListeners();
 
     try {
@@ -43,11 +47,18 @@ class DroneController extends ChangeNotifier {
       await _audioService.load(asset);
     } on AudioServiceException catch (error) {
       _errorMessage = error.message;
+      _playAfterInitialize = false;
     } catch (_) {
       _errorMessage = 'Failed to load the tanpura sample.';
+      _playAfterInitialize = false;
     } finally {
       _isBusy = false;
       notifyListeners();
+    }
+
+    if (_playAfterInitialize) {
+      _playAfterInitialize = false;
+      await togglePlayback();
     }
   }
 
@@ -174,6 +185,7 @@ class DroneController extends ChangeNotifier {
   Future<void> pausePlayback() async {
     _playbackEpoch++;
     _errorMessage = null;
+    _playAfterInitialize = false;
 
     try {
       await _audioService.pause();
@@ -193,12 +205,19 @@ class DroneController extends ChangeNotifier {
   /// Toggles between play and pause.
   Future<void> togglePlayback() async {
     if (_isBusy) {
+      // First-load race: remember a Play tap so initialize can honor it.
+      if (!_isPlaying) {
+        _playAfterInitialize = true;
+      } else {
+        _playAfterInitialize = false;
+      }
       return;
     }
 
     final epoch = _playbackEpoch;
     _isBusy = true;
     _errorMessage = null;
+    _playAfterInitialize = false;
     notifyListeners();
 
     try {
