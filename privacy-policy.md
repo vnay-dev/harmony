@@ -34,6 +34,4 @@ This policy may be updated as Harmony develops. Any changes will be published on
 
 ## Contact
 
-For questions about this privacy policy, contact:
-
-[Your contact email]
+For questions about this privacy policy, contact: vinaykrishnanh.inbox@gmail.com
